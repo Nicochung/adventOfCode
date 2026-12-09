@@ -2,8 +2,7 @@
 use std::println;
 use std::{
     collections::{HashMap, HashSet},
-    ops::Div,
-    todo,
+    vec,
 };
 
 fn main() {
@@ -139,114 +138,67 @@ fn part2(input: &str) -> i32 {
         .iter()
         .find(|(_, set)| set.len() == 2)
         .unwrap();
-    // Pick next node, use starting_corner as initial node
-    // let mut next_node = *starting_corner;
-    let mut next_node = 1;
 
-    const DIRS: [[i32; 2]; 4] = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-
-    let mut dir = 0; // Rotate 0 -> 1 -> 2 -> 3
-    let mut i: i32 = 0;
-    let mut j: i32 = 0;
-    let mut min_i = 0;
-    let mut max_i: i32 = (n as i32) - 1;
-    let mut min_j = 0;
-    let mut max_j: i32 = (n as i32) - 1;
-
-    // Find outer ring nodes (nodes with connection <=3)
-    let mut outer_ring = adjacency_list
+    let outer_ring = adjacency_list
         .iter()
         .filter(|(_, value)| value.len() <= 3)
         .map(|(key, _)| *key)
         .collect::<HashSet<i32>>();
 
-    #[cfg(test)]
-    println!("next node {}", next_node);
-    // Right -> Down -> Left -> Up
-    // Spiral walk to form the grid
-    for k in 0..nodes_len {
-        grid[i as usize][j as usize] = next_node;
-        outer_ring.remove(&next_node);
-        if outer_ring.len() == 0 {
-            outer_ring = adjacency_list
-                .iter()
-                .filter(|(id, value)| value.len() <= 3 && **id != next_node)
-                .map(|(key, _)| *key)
-                .collect::<HashSet<i32>>();
-        }
+    // Pick next node, use starting_corner as initial node
+    // let mut next_node = *starting_corner;
+    let mut next_node = 1;
+    let mut priority: Vec<i32> = vec![];
+    let mut temp_row: Vec<i32> = vec![];
 
-        // Pick next node, pick outer ring node first
-        let neighbour_nodes = adjacency_list.get(&next_node).unwrap();
-        // Find neighbour connections length
-        let neighbour_connections = neighbour_nodes
-            .iter()
-            .map(|v| (*v, adjacency_list.get(v).unwrap()))
-            .collect::<Vec<(i32, &HashSet<i32>)>>();
-
-        if k < nodes_len - 1 {
-            next_node = neighbour_connections
-                .iter()
-                .find(|(v, _)| outer_ring.contains(v))
-                .unwrap()
-                .0;
-        }
-        #[cfg(test)]
-        println!(
-            "Round: {k} - Coor: {i},{j} - Current node: {} - neighbour_connections {:?} - outer_ring : {:?} - Next Node: {}",
-            grid[i as usize][j as usize],
-            neighbour_connections,
-            outer_ring,
-            if k < nodes_len - 1 {
-                next_node.to_string()
+    for i in 0..n {
+        for j in 0..n {
+            if i == 0 {
+                grid[i][j] = next_node;
+                let neighbour_nodes = adjacency_list.get(&grid[i][j]).unwrap();
+                // Use outer_ring to help find the first row, since corner/edge must have <= 3 connection
+                next_node = *neighbour_nodes
+                    .iter()
+                    .find(|v| outer_ring.contains(v))
+                    .unwrap();
+                // not_chosen will be None for the last col
+                let not_chosen = *neighbour_nodes
+                    .iter()
+                    .find(|v| *v != &next_node)
+                    .unwrap_or(&0);
+                // Special case for first row last element, as second row last element is also a outer ring node
+                temp_row.push(if j == n - 1 { next_node } else { not_chosen });
             } else {
-                "No More node".to_string()
+                grid[i][j] = priority[j];
+                if i != n - 1 {
+                    let neighbour_nodes = adjacency_list.get(&grid[i][j]).unwrap();
+                    // not_chosen will be None for the last col
+                    let not_chosen = *neighbour_nodes
+                        .iter()
+                        .find(|v| !priority.contains(v))
+                        .unwrap_or(&0);
+                    temp_row.push(not_chosen);
+                }
             }
-        );
-        //  Remove grid[trav_i][grid] from all other nodes. remove the entry
-        for (key, value) in adjacency_list.iter_mut() {
-            if *key == grid[i as usize][j as usize] {
-                value.clear();
-            }
-            value.remove(&grid[i as usize][j as usize]);
-        }
-        // Remove visited value
-        adjacency_list.remove(&grid[i as usize][j as usize]);
 
-        // Increment, change direction and update boundary if needed
-        let next_i = i + DIRS[dir][0];
-        let next_j = j + DIRS[dir][1];
-        match dir {
-            0 => {
-                if next_j > max_j {
-                    min_i += 1;
-                    dir = (dir + 1) % 4;
+            // Clear up adjacency list
+            for (key, value) in adjacency_list.iter_mut() {
+                if *key == grid[i as usize][j as usize] {
+                    value.clear();
                 }
+                value.remove(&grid[i as usize][j as usize]);
             }
-            1 => {
-                if next_i > max_i {
-                    max_j -= 1;
-                    dir = (dir + 1) % 4;
-                }
-            }
-            2 => {
-                if next_j < min_j {
-                    max_i -= 1;
-                    dir = (dir + 1) % 4;
-                }
-            }
-            3 => {
-                if next_i < min_i {
-                    min_j += 1;
-                    dir = (dir + 1) % 4;
-                }
-            }
-            _ => {}
+            // Remove visited value
+            adjacency_list.remove(&grid[i as usize][j as usize]);
         }
-        i = i + DIRS[dir][0];
-        j = j + DIRS[dir][1];
+        priority = temp_row.clone();
+        temp_row.clear();
+        #[cfg(test)]
+        println!("{:?}", grid);
     }
-    #[cfg(test)]
-    println!("{:?}", grid);
+    // #[cfg(test)]
+    // println!("{:?}", grid);
+
     0
 }
 
