@@ -13,9 +13,9 @@ fn main() {
     println!("{}", part1(input1));
     // Input is 41 * 41
     // TODO the coordinate input is not from 0,0
-    // ID 1 (47,30) -> (28,11)
-    // ID 2 (29,59) -> (10,40)
-    // ID 3 (56,35) -> (37,16)
+    // ID 1 (47,30)
+    // ID 2 (29,59)
+    // ID 3 (56,35)
     println!("{}", part2(input2, 2026, [(47, 30), (29, 59), (56, 35)]));
 }
 
@@ -124,11 +124,42 @@ fn flip_horizontal(grid: &mut Vec<Vec<i32>>) {
     }
 }
 
-fn is_correct_orientation(grid: &Vec<Vec<i32>>, known_coors: [(usize, usize); 3]) -> bool {
+fn is_correct_orientation(
+    grid: &Vec<Vec<i32>>,
+    known_coors: [(usize, usize); 3],
+) -> (bool, (i32, i32)) {
     let one = known_coors[0];
     let two = known_coors[1];
     let three = known_coors[2];
-    grid[one.0][one.1] == 1 && grid[two.0][two.1] == 2 && grid[three.0][three.1] == 3
+    // TODO the known coorindate might not start from 0,0
+    // Use ID1 to find the amount of shift
+    // subtract the rest to confirm
+    let n = grid.len();
+    let (i, j) = (|| {
+        for i in 0..n {
+            for j in 0..n {
+                if grid[i][j] == 1 {
+                    return (i, j);
+                }
+            }
+        }
+        panic!("No ID 1 in grid")
+    })();
+    let n = n as i32;
+    let di = i as i32 - one.0 as i32;
+    let dj = j as i32 - one.1 as i32;
+    let two = (two.0 as i32 + di, two.1 as i32 + dj);
+    let three = (three.0 as i32 + di, three.1 as i32 + dj);
+    if two.0 <= 0 || two.0 > n || two.1 <= 0 || two.1 > n {
+        return (false, (0, 0));
+    }
+    if three.0 <= 0 || three.0 > n || three.1 <= 0 || three.1 > n {
+        return (false, (0, 0));
+    }
+    (
+        grid[two.0 as usize][two.1 as usize] == 2 && grid[three.0 as usize][three.1 as usize] == 3,
+        (di, dj),
+    )
 }
 
 fn find_target(grid: &Vec<Vec<i32>>, target: i32) -> (usize, usize) {
@@ -259,57 +290,65 @@ fn part2(input: &str, target: i32, known_coors: [(usize, usize); 3]) -> String {
     // println!("{:?}", grid);
 
     // 1.
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
     // 2.
     rotate_by90(&mut grid);
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
 
     // 3.
     rotate_by90(&mut grid);
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
 
     // 4.
     rotate_by90(&mut grid);
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
 
     // 5.
     flip_horizontal(&mut grid);
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
 
     // 6.
     rotate_by90(&mut grid);
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
 
     // 7.
     rotate_by90(&mut grid);
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
 
     // 8.
     rotate_by90(&mut grid);
-    if is_correct_orientation(&grid, known_coors) {
+    let (is_correct, offset) = is_correct_orientation(&grid, known_coors);
+    if is_correct {
         let coor = find_target(&grid, target);
-        return format!("{:?}", coor);
+        return format!("{:?}", (coor.0 as i32 - offset.0, coor.1 as i32 - offset.1));
     }
 
     panic!("not found")
