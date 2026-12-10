@@ -1,7 +1,9 @@
+use core::panic;
 #[cfg(test)]
 use std::println;
 use std::{
     collections::{HashMap, HashSet},
+    fmt::format,
     vec,
 };
 
@@ -9,7 +11,12 @@ fn main() {
     let input1 = include_str!("input.txt");
     let input2 = include_str!("input.txt");
     println!("{}", part1(input1));
-    println!("{}", part2(input2));
+    // Input is 41 * 41
+    // TODO the coordinate input is not from 0,0
+    // ID 1 (47,30) -> (28,11)
+    // ID 2 (29,59) -> (10,40)
+    // ID 3 (56,35) -> (37,16)
+    println!("{}", part2(input2, 2026, [(47, 30), (29, 59), (56, 35)]));
 }
 
 fn part1(input: &str) -> i32 {
@@ -86,7 +93,58 @@ fn part1(input: &str) -> i32 {
     *adjacency_list.keys().next().unwrap()
 }
 
-fn part2(input: &str) -> i32 {
+fn rotate_by90(grid: &mut Vec<Vec<i32>>) {
+    // Flip horizontal
+    let n = grid.len();
+    for i in 0..n {
+        for j in 0..n / 2 {
+            let temp = grid[i][j];
+            grid[i][j] = grid[i][n - 1 - j];
+            grid[i][n - 1 - j] = temp;
+        }
+    }
+    // Take Transpose
+    for i in 0..n {
+        for j in i + 1..n {
+            let temp = grid[i][j];
+            grid[i][j] = grid[j][i];
+            grid[j][i] = temp;
+        }
+    }
+}
+
+fn flip_horizontal(grid: &mut Vec<Vec<i32>>) {
+    let n = grid.len();
+    for i in 0..n {
+        for j in 0..n / 2 {
+            let temp = grid[i][j];
+            grid[i][j] = grid[i][n - 1 - j];
+            grid[i][n - 1 - j] = temp;
+        }
+    }
+}
+
+fn is_correct_orientation(grid: &Vec<Vec<i32>>, known_coors: [(usize, usize); 3]) -> bool {
+    let one = known_coors[0];
+    let two = known_coors[1];
+    let three = known_coors[2];
+    grid[one.0][one.1] == 1 && grid[two.0][two.1] == 2 && grid[three.0][three.1] == 3
+}
+
+fn find_target(grid: &Vec<Vec<i32>>, target: i32) -> (usize, usize) {
+    let n = grid.len();
+    for i in 0..n {
+        for j in 0..n {
+            if grid[i][j] == target {
+                return (i, j);
+            }
+        }
+    }
+    // never happen must found since we ensure orientation
+    panic!("Invalid grid")
+}
+
+fn part2(input: &str, target: i32, known_coors: [(usize, usize); 3]) -> String {
     let mut adjacency_list = HashMap::<i32, HashSet<i32>>::new();
     input.lines().for_each(|v| {
         // 5-7,6,2
@@ -132,6 +190,7 @@ fn part2(input: &str) -> i32 {
     // Form a n * n grid;
     let n = nodes_len.isqrt();
     let mut grid: Vec<Vec<i32>> = vec![vec![0; n]; n];
+    // println!("Node len {:?} {:?}", nodes_len, n);
 
     // Pick a corner and make it as (0,0)
     let (starting_corner, _) = adjacency_list
@@ -146,8 +205,8 @@ fn part2(input: &str) -> i32 {
         .collect::<HashSet<i32>>();
 
     // Pick next node, use starting_corner as initial node
-    // let mut next_node = *starting_corner;
-    let mut next_node = 1;
+    let mut next_node = *starting_corner;
+    // let mut next_node = 1;
     let mut priority: Vec<i32> = vec![];
     let mut temp_row: Vec<i32> = vec![];
 
@@ -193,18 +252,72 @@ fn part2(input: &str) -> i32 {
         }
         priority = temp_row.clone();
         temp_row.clear();
-        #[cfg(test)]
-        println!("{:?}", grid);
+        // #[cfg(test)]
+        // println!("{:?}", grid);
     }
-    // #[cfg(test)]
+
     // println!("{:?}", grid);
 
-    0
+    // 1.
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+    // 2.
+    rotate_by90(&mut grid);
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+
+    // 3.
+    rotate_by90(&mut grid);
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+
+    // 4.
+    rotate_by90(&mut grid);
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+
+    // 5.
+    flip_horizontal(&mut grid);
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+
+    // 6.
+    rotate_by90(&mut grid);
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+
+    // 7.
+    rotate_by90(&mut grid);
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+
+    // 8.
+    rotate_by90(&mut grid);
+    if is_correct_orientation(&grid, known_coors) {
+        let coor = find_target(&grid, target);
+        return format!("{:?}", coor);
+    }
+
+    panic!("not found")
+    // format!("{:?}", (0, 4))
 }
 
 #[cfg(test)]
 mod test {
-    use std::todo;
 
     use super::*;
 
@@ -271,6 +384,15 @@ mod test {
 22-23
 23-24
 24-25";
-        assert_eq!(part2(input1), 0);
+
+        // [5, 10, 15, 20, 25]
+        // [4, 9, 14, 19, 24]
+        // [3, 8, 13, 18, 23]
+        // [2, 7, 12, 17, 22]
+        // [1, 6, 11, 16, 21]
+        assert_eq!(
+            part2(input1, 19, [(4, 0), (3, 0), (2, 0)]),
+            format!("{:?}", (1, 3))
+        );
     }
 }
