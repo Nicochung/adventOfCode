@@ -66,20 +66,25 @@ fn repair_board(grid: &mut Vec<Vec<char>>) {
     let m = grid.len();
     let n = grid[0].len();
     loop {
-        let mut has_changes = false;
+        let mut board_changed = false;
         for i in 0..m {
             for j in 0..n {
                 let char = grid[i][j];
-                // List all possible combination
                 // Only damaged trace '.' can be replaced
                 if char != '.' {
                     continue;
                 }
-                // Compare with 4 dir to list combination
+                // All possible combination 8 * 8 * 8 * 8 => 2^12 => 4096
+                let top = if i == 0 { '#' } else { grid[i - 1][j] };
+                let bottom = if i == n - 1 { '#' } else { grid[i + 1][j] };
+                let left = if j == 0 { '#' } else { grid[i][j - 1] };
+                let right = if j == n - 1 { '#' } else { grid[i][j + 1] };
+                #[cfg(test)]
+                println!("{} {} {} {}", top, bottom, left, right)
             }
         }
         // If no change
-        if !has_changes {
+        if !board_changed {
             break;
         }
     }
