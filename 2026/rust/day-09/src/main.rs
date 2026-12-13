@@ -65,6 +65,17 @@ fn cal_print_time(grid: &Vec<Vec<char>>) -> usize {
 fn repair_board(grid: &mut Vec<Vec<char>>) {
     let m = grid.len();
     let n = grid[0].len();
+    let top_connect = ['|', '7', 'F'];
+    let top_block = ['#', '-', 'L', 'J'];
+
+    let left_connect = ['-', 'L', 'F'];
+    let left_block = ['#', '|', '7', 'J'];
+
+    let right_connect = ['-', '7', 'J'];
+    let right_block = ['#', '|', 'L', 'F'];
+
+    let bottom_connect = ['|', 'L', 'J'];
+    let bottom_block = ['#', '-', 'F', '7'];
     loop {
         let mut board_changed = false;
         for i in 0..m {
@@ -79,8 +90,81 @@ fn repair_board(grid: &mut Vec<Vec<char>>) {
                 let bottom = if i == n - 1 { '#' } else { grid[i + 1][j] };
                 let left = if j == 0 { '#' } else { grid[i][j - 1] };
                 let right = if j == n - 1 { '#' } else { grid[i][j + 1] };
-                #[cfg(test)]
-                println!("{} {} {} {}", top, bottom, left, right)
+
+                // Test if the tile is for sure to be placed there
+                // | ,  - ,  F ,  7 ,  L ,  J
+                // | -> Connect: [top, bottom], Block: [left, right]
+                // - -> Connect: [left, right], Block: [top, bottom]
+                // F -> Connect: [right, bottom], Block: [top, left]
+                // 7 -> Connect: [left, bottom], Block: [top, right]
+                // L -> Connect: [top, right], Block: [bottom, left]
+                // J -> Connect: [top, left], Block: [bottom, right]
+                let is_top_unknown = top == '.';
+                let is_top_block = top_block.contains(&top);
+                let is_top_connect = top_connect.contains(&top);
+
+                let is_left_unknown = left == '.';
+                let is_left_block = left_block.contains(&left);
+                let is_left_connect = left_connect.contains(&left);
+
+                let is_right_unknown = right == '.';
+                let is_right_block = right_block.contains(&right);
+                let is_right_connect = right_connect.contains(&right);
+
+                let is_bottom_unknown = bottom == '.';
+                let is_bottom_block = bottom_block.contains(&bottom);
+                let is_bottom_connect = bottom_connect.contains(&bottom);
+                if is_top_connect && is_bottom_connect
+                    || (is_top_connect || is_bottom_connect) && is_left_block && is_right_block
+                {
+                    // | possible?
+                    grid[i][j] = '|';
+                    board_changed = true;
+                } else if is_left_connect && is_right_connect
+                    || (is_left_connect || is_right_connect) && is_top_block && is_bottom_block
+                {
+                    // - possible?
+                    grid[i][j] = '-';
+                    board_changed = true;
+                } else if is_bottom_connect && is_right_connect
+                    || is_top_block
+                        && is_left_block
+                        && (is_right_unknown || is_right_connect)
+                        && (is_bottom_unknown || is_bottom_connect)
+                    || is_left_block && is_top_unknown && is_right_connect && is_bottom_unknown
+                {
+                    // F possible?
+                    grid[i][j] = 'F';
+                    board_changed = true;
+                } else if is_bottom_connect && is_left_connect
+                    || is_top_block
+                        && is_right_block
+                        && (is_left_unknown || is_left_connect)
+                        && (is_bottom_unknown || is_bottom_connect)
+                    || is_left_block && is_top_unknown && is_right_connect && is_bottom_unknown
+                {
+                    // 7 possible?
+                    grid[i][j] = '7';
+                    board_changed = true;
+                } else if is_top_connect && is_left_connect
+                    || is_bottom_block
+                        && is_right_block
+                        && (is_left_unknown || is_left_connect)
+                        && (is_top_unknown || is_top_connect)
+                {
+                    // J possible?
+                    grid[i][j] = 'J';
+                    board_changed = true;
+                } else if is_top_connect && is_right_connect
+                    || is_bottom_block
+                        && is_left_block
+                        && (is_right_unknown || is_right_connect)
+                        && (is_top_unknown || is_top_connect)
+                {
+                    // L possible?
+                    grid[i][j] = 'L';
+                    board_changed = true;
+                }
             }
         }
         // If no change
@@ -126,6 +210,69 @@ L-J#LJ";
         assert_eq!(cal_print_time(&convert_board(input1)), 50104);
         assert_eq!(cal_print_time(&convert_board(input2)), 1853455);
         assert_eq!(cal_print_time(&convert_board(input3)), 290521);
+    }
+
+    #[test]
+    fn repair_board_test() {
+        let input1 = "...#..
+......
+F...F.
+L..7..
+......
+...#..";
+
+        let mut board = convert_board(input1);
+        repair_board(&mut board);
+
+        assert_eq!(
+            board,
+            convert_board(
+                "F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ"
+            )
+        );
+
+        let input2 = "..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........";
+
+        let mut board2 = convert_board(input2);
+        repair_board(&mut board2);
+
+        let expect_board = convert_board(
+            "F7F-.....7
+|||F..|L..
+..||FJL-..
+...LJF-..J
+L..7#L..-7
+F..JF-.F7|
+|F7#L..|||
+|||F...JLJ
+||||..---7
+LJLJL----J",
+        );
+
+        for row in &board2 {
+            println!("{:?}", row);
+        }
+
+        println!("Expect board");
+        for row in &expect_board {
+            println!("{:?}", row);
+        }
+
+        assert_eq!(board2, expect_board);
     }
 
     #[test]
