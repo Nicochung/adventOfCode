@@ -115,51 +115,61 @@ fn repair_board(grid: &mut Vec<Vec<char>>) {
                 let is_bottom_block = bottom_block.contains(&bottom);
                 let is_bottom_connect = bottom_connect.contains(&bottom);
                 if is_top_connect && is_bottom_connect
-                    || (is_top_connect || is_bottom_connect) && is_left_block && is_right_block
+                    || (is_left_block
+                        && is_right_block
+                        && (is_top_connect && is_bottom_unknown
+                            || is_top_unknown && is_bottom_connect
+                            || is_top_unknown && is_bottom_unknown))
                 {
                     // | possible?
                     grid[i][j] = '|';
                     board_changed = true;
                 } else if is_left_connect && is_right_connect
-                    || (is_left_connect || is_right_connect) && is_top_block && is_bottom_block
+                    || (is_top_block
+                        && is_bottom_block
+                        && (is_left_connect && is_right_unknown
+                            || is_left_unknown && is_right_connect
+                            || is_left_unknown && is_right_unknown))
                 {
                     // - possible?
                     grid[i][j] = '-';
                     board_changed = true;
                 } else if is_bottom_connect && is_right_connect
-                    || is_top_block
+                    || (is_top_block
                         && is_left_block
-                        && (is_right_unknown || is_right_connect)
-                        && (is_bottom_unknown || is_bottom_connect)
-                    || is_left_block && is_top_unknown && is_right_connect && is_bottom_unknown
+                        && (is_bottom_connect && is_right_unknown
+                            || is_bottom_unknown && is_right_connect
+                            || is_bottom_unknown && is_right_unknown))
                 {
                     // F possible?
                     grid[i][j] = 'F';
                     board_changed = true;
                 } else if is_bottom_connect && is_left_connect
-                    || is_top_block
+                    || (is_top_block
                         && is_right_block
-                        && (is_left_unknown || is_left_connect)
-                        && (is_bottom_unknown || is_bottom_connect)
-                    || is_left_block && is_top_unknown && is_right_connect && is_bottom_unknown
+                        && (is_bottom_connect && is_left_unknown
+                            || is_bottom_unknown && is_left_connect
+                            || is_bottom_unknown && is_left_unknown))
                 {
                     // 7 possible?
                     grid[i][j] = '7';
                     board_changed = true;
                 } else if is_top_connect && is_left_connect
-                    || is_bottom_block
+                    || (is_bottom_block
                         && is_right_block
-                        && (is_left_unknown || is_left_connect)
-                        && (is_top_unknown || is_top_connect)
+                        && (is_top_connect && is_left_unknown
+                            || is_top_unknown && is_left_connect
+                            || is_top_unknown && is_left_unknown))
                 {
                     // J possible?
                     grid[i][j] = 'J';
                     board_changed = true;
                 } else if is_top_connect && is_right_connect
-                    || is_bottom_block
+                    || (is_bottom_block
                         && is_left_block
-                        && (is_right_unknown || is_right_connect)
-                        && (is_top_unknown || is_top_connect)
+                        && (is_top_connect && is_right_unknown
+                            || is_top_unknown && is_right_connect
+                            || is_top_unknown && is_right_unknown))
                 {
                     // L possible?
                     grid[i][j] = 'L';
